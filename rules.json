@@ -1,35 +1,39 @@
 {
   "rules": {
     "users": {
-      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com')",
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com' || auth.token.email == 'nicksonbukenya3@gmail.com')",
       "$uid": {
-        ".read": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com')",
-        ".write": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com')"
+        ".read": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com' || auth.token.email == 'nicksonbukenya3@gmail.com')",
+        ".write": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com' || auth.token.email == 'nicksonbukenya3@gmail.com')"
       }
     },
     "seller_products": {
       ".read": "true",
-      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'seller' || root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com')",
-      ".indexOn": ["sellerId", "category", "price", "rating"]
+      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com' || auth.token.email == 'nicksonbukenya3@gmail.com')",
+      ".indexOn": ["category", "price", "rating", "sector"]
     },
     "products": {
       ".read": "true",
-      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'seller' || root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com')",
-      ".indexOn": ["sellerId", "category", "price", "rating"]
+      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com' || auth.token.email == 'nicksonbukenya3@gmail.com')",
+      ".indexOn": ["category", "price", "rating", "sector"]
+    },
+    "cloud_backups": {
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com' || auth.token.email == 'nicksonbukenya3@gmail.com')",
+      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com' || auth.token.email == 'nicksonbukenya3@gmail.com')"
+    },
+    "inventory_logs": {
+      ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com' || auth.token.email == 'nicksonbukenya3@gmail.com')",
+      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com' || auth.token.email == 'nicksonbukenya3@gmail.com')",
+      ".indexOn": ["timestamp"]
     },
     "orders": {
       ".read": "auth != null",
-      ".write": "auth != null",
+      ".write": "true",
       ".indexOn": ["userId", "timestamp"]
-    },
-    "notifications": {
-      ".read": "true",
-      ".write": "auth != null",
-      ".indexOn": ["timestamp"]
     },
     "shipping_rates": {
       ".read": "true",
-      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com')"
+      ".write": "auth != null && (root.child('users').child(auth.uid).child('role').val() == 'admin' || auth.token.email == 'ematannick@gmail.com' || auth.token.email == 'nicksonbukenya3@gmail.com')"
     },
     "support_messages": {
       ".read": "auth != null",

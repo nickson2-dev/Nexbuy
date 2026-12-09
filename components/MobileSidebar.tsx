@@ -1,219 +1,231 @@
-import React from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { 
-  X, User as UserIcon, Globe, MapPin, Layers, 
-  Tag, Settings, LogOut, ChevronRight, 
-  ShieldCheck, Briefcase, Languages, Zap, Palette, Sparkles
+import React, { useEffect } from 'react';
+import {
+  X, Home, Heart, Settings, User as UserIcon, LogOut,
+  ShieldCheck, Sparkles, Phone, Mail, MessageCircle, ChevronRight, Layers, Truck
 } from 'lucide-react';
 import { User } from '../types';
+import { SELLER_CONTACT } from '../constants';
 
 interface MobileSidebarProps {
   isOpen: boolean;
   onClose: () => void;
+  currentView: string;
   user: User;
+  isAdmin: boolean;
+  wishlistCount: number;
   onLogout: () => void;
-  onNavigate: (view: any) => void;
+  onOpenLogin: () => void;
+  onNavigate: (view: string) => void;
   categories: string[];
 }
 
-const MobileSidebar: React.FC<MobileSidebarProps> = ({ 
-  isOpen, 
-  onClose, 
-  user, 
-  onLogout, 
+const MobileSidebar: React.FC<MobileSidebarProps> = ({
+  isOpen,
+  onClose,
+  currentView,
+  user,
+  isAdmin,
+  wishlistCount,
+  onLogout,
+  onOpenLogin,
   onNavigate,
   categories
 }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  const go = (view: string) => {
+    onNavigate(view);
+    onClose();
+  };
+
+  const MenuRow = ({
+    icon: Icon,
+    label,
+    view,
+    badge,
+  }: {
+    icon: React.ElementType;
+    label: string;
+    view: string;
+    badge?: number;
+  }) => {
+    const active = currentView === view;
+    return (
+      <button
+        type="button"
+        onClick={() => go(view)}
+        className={`w-full flex items-center justify-between px-4 py-3.5 rounded-2xl transition-colors ${
+          active ? 'bg-indigo-50 text-indigo-700' : 'hover:bg-slate-50 text-slate-700'
+        }`}
+      >
+        <div className="flex items-center gap-3.5">
+          <Icon size={18} className={active ? 'text-indigo-600' : 'text-slate-500'} />
+          <span className="text-sm font-bold">{label}</span>
+        </div>
+        <div className="flex items-center gap-2">
+          {badge !== undefined && badge > 0 && (
+            <span className="px-2 py-0.5 bg-pink-500 text-white text-[10px] font-black rounded-full">
+              {badge}
+            </span>
+          )}
+          <ChevronRight size={16} className="text-slate-300" />
+        </div>
+      </button>
+    );
+  };
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <>
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[300] md:hidden"
-          />
+    <div
+      className={`fixed inset-0 z-[320] md:hidden transition-all duration-200 ${
+        isOpen ? 'pointer-events-auto visible' : 'pointer-events-none invisible'
+      }`}
+      aria-hidden={!isOpen}
+    >
+      {/* Backdrop */}
+      <div
+        onClick={onClose}
+        className={`fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity duration-200 ${
+          isOpen ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
 
-          {/* Sidebar Content */}
-          <motion.div
-            initial={{ x: '-100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: '-100%' }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed top-0 left-0 bottom-0 w-[85%] max-w-xs bg-white z-[301] md:hidden shadow-2xl flex flex-col"
-          >
-            {/* Header / User Profile */}
-            <div className="p-6 bg-slate-900 text-white">
-              <div className="flex justify-between items-start mb-6">
-                <div className={`w-16 h-16 ${user.isLumiAscend ? 'bg-indigo-600 shadow-[0_0_20px_rgba(79,70,229,0.4)]' : 'bg-slate-700'} rounded-2xl flex items-center justify-center text-2xl font-black`}>
-                  {(user.name || 'U').charAt(0)}
-                </div>
-                <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors">
-                  <X size={20} />
-                </button>
-              </div>
-              <div>
-                <h3 className="text-xl font-black tracking-tight">{user.name || 'Guest Citizen'}</h3>
-                <p className="text-indigo-400 text-[10px] font-black uppercase tracking-[0.2em] mt-1 flex items-center gap-2">
-                  {user.isLumiAscend ? <ShieldCheck size={12} /> : null}
-                  {user.isLumiAscend ? 'Ascended Member' : 'Standard Citizen'}
-                </p>
-              </div>
+      {/* Sliding Drawer */}
+      <aside
+        className={`fixed top-0 left-0 bottom-0 w-[85%] max-w-xs bg-white z-[321] shadow-2xl flex flex-col transform transition-transform duration-200 ease-out ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="p-6 bg-slate-900 text-white">
+          <div className="flex justify-between items-start mb-4">
+            <div className="w-12 h-12 bg-indigo-600 rounded-2xl flex items-center justify-center text-lg font-black">
+              {(user.name || 'G').charAt(0)}
             </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-2.5 bg-white/10 hover:bg-white/20 text-white rounded-full transition-colors cursor-pointer"
+              aria-label="Close Menu"
+            >
+              <X size={20} />
+            </button>
+          </div>
+          <div>
+            <h3 className="text-base font-bold tracking-tight">{user.name || 'Guest Shopper'}</h3>
+            <p className="text-emerald-400 text-[10px] font-bold uppercase tracking-widest mt-0.5">
+              {isAdmin ? 'Store Administrator' : user.isLoggedIn ? 'Verified Customer' : 'Cash on Delivery Store'}
+            </p>
+          </div>
+        </div>
 
-            {/* Scrollable Content */}
-            <div className="flex-grow overflow-y-auto no-scrollbar p-6 space-y-8">
-              {/* Professional Info Section */}
-              <section>
-                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Professional Identity</h4>
-                <div className="space-y-4">
-                  <div className="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                    <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-slate-400 border border-slate-100">
-                      <Briefcase size={18} />
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Department</p>
-                      <p className="text-sm font-bold text-slate-900">{user.department || (user.role === 'admin' ? 'Nexus Governance' : user.role === 'seller' ? 'Merchant Guild' : 'Consumer Sector')}</p>
-                    </div>
-                  </div>
+        <div className="flex-grow overflow-y-auto no-scrollbar p-5 space-y-6">
+          {isAdmin && (
+            <section>
+              <button
+                type="button"
+                onClick={() => go('admin')}
+                className="w-full flex items-center justify-between p-4 bg-indigo-600 text-white rounded-2xl shadow-md"
+              >
+                <div className="flex items-center gap-3">
+                  <ShieldCheck size={18} />
+                  <span className="text-xs font-black uppercase tracking-wider">Admin Inventory Hub</span>
                 </div>
-              </section>
+                <ChevronRight size={16} />
+              </button>
+            </section>
+          )}
 
-              {/* Discovery Section */}
-              <section>
-                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Ecosystem Discovery</h4>
-                <div className="space-y-2">
-                  <button 
-                    onClick={() => { onNavigate('home'); onClose(); }}
-                    className="w-full flex items-center justify-between p-4 hover:bg-slate-50 rounded-2xl transition-colors group"
+          <section className="space-y-1">
+            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2 mb-2">
+              Navigation
+            </h4>
+            <MenuRow icon={Home} label="Storefront" view="home" />
+            <MenuRow icon={Sparkles} label="Digital Art Gallery" view="art" />
+            <MenuRow icon={Truck} label="Track COD Order" view="track-order" />
+            <MenuRow icon={Heart} label="Saved Wishlist" view="wishlist" badge={wishlistCount} />
+            <MenuRow icon={UserIcon} label="My Account & Orders" view="account" />
+            <MenuRow icon={Settings} label="Currency & Settings" view="settings" />
+          </section>
+
+          {categories.filter(c => c !== 'All').length > 0 && (
+            <section>
+              <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2 mb-2 flex items-center gap-1.5">
+                <Layers size={12} /> Categories
+              </h4>
+              <div className="flex flex-wrap gap-2 px-1">
+                {categories.filter(c => c !== 'All').map(cat => (
+                  <button
+                    type="button"
+                    key={cat}
+                    onClick={() => go(cat)}
+                    className="px-3.5 py-2 bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 rounded-xl text-xs font-bold transition-colors"
                   >
-                    <div className="flex items-center gap-4">
-                      <Layers size={18} className="text-slate-400 group-hover:text-indigo-600 transition-colors" />
-                      <span className="text-sm font-bold text-slate-700">All Categories</span>
-                    </div>
-                    <ChevronRight size={16} className="text-slate-300" />
+                    {cat}
                   </button>
-                  <div className="pl-12 space-y-2">
-                    {categories.slice(1, 5).map(cat => (
-                      <button 
-                        key={cat}
-                        onClick={() => { onNavigate(cat); onClose(); }}
-                        className="block text-xs font-bold text-slate-500 hover:text-indigo-600 transition-colors py-1"
-                      >
-                        {cat}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </section>
+                ))}
+              </div>
+            </section>
+          )}
 
-              {/* Product Sectors */}
-              <section>
-                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Product Sectors</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  <button onClick={() => { onNavigate('home'); onClose(); }} className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex flex-col gap-2 group hover:border-indigo-200 transition-all">
-                    <Zap size={16} className="text-indigo-600" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600">Tech</span>
-                  </button>
-                  <button onClick={() => { onNavigate('art'); onClose(); }} className="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex flex-col gap-2 group hover:border-indigo-200 transition-all">
-                    <Sparkles size={16} className="text-indigo-600" />
-                    <span className="text-[10px] font-black uppercase tracking-widest text-slate-600">Digital Art</span>
-                  </button>
-                </div>
-              </section>
-
-              {/* Nexota Services */}
-              <section>
-                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Nexota Services</h4>
-                <div className="space-y-2">
-                  {[
-                    { icon: ShieldCheck, label: 'Nexota Protection', desc: 'Extended warranty', view: 'nexota-protection' },
-                    { icon: Globe, label: 'Global Logistics', desc: 'Real-time tracking', view: 'global-logistics' },
-                    { icon: Tag, label: 'Merchant Guild', desc: 'Seller resources', view: 'seller' }
-                  ].map((item, i) => (
-                    <button 
-                      key={i} 
-                      onClick={() => { onNavigate(item.view); onClose(); }}
-                      className="w-full flex items-center gap-4 p-4 hover:bg-slate-50 rounded-2xl transition-colors text-left group"
-                    >
-                      <item.icon size={18} className="text-slate-400 group-hover:text-indigo-600 transition-colors" />
-                      <div>
-                        <p className="text-sm font-bold text-slate-700">{item.label}</p>
-                        <p className="text-[9px] font-medium text-slate-400 uppercase tracking-widest">{item.desc}</p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </section>
-
-              {/* Preferences Section */}
-              <section>
-                <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">Global Preferences</h4>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                    <div className="flex items-center gap-4">
-                      <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center border border-slate-100">
-                        <span className="text-xs font-black">EN</span>
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Language</p>
-                        <p className="text-sm font-bold text-slate-900">English (UK)</p>
-                      </div>
-                    </div>
-                    <button 
-                      onClick={() => { onNavigate('language-settings'); onClose(); }}
-                      className="text-[10px] font-black text-indigo-600 uppercase tracking-widest px-3 py-1 bg-white rounded-lg border border-slate-100 shadow-sm"
-                    >
-                      Change
-                    </button>
-                  </div>
-
-                  <div className="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                    <div className="flex items-center gap-4">
-                      <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center border border-slate-100 overflow-hidden">
-                         <img src="https://flagcdn.com/w40/gb.png" alt="UK" className="w-full h-full object-cover" />
-                      </div>
-                      <div>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Market Region</p>
-                        <p className="text-sm font-bold text-slate-900">United Kingdom</p>
-                      </div>
-                    </div>
-                    <button 
-                      onClick={() => { onNavigate('region-settings'); onClose(); }}
-                      className="text-[10px] font-black text-indigo-600 uppercase tracking-widest px-3 py-1 bg-white rounded-lg border border-slate-100 shadow-sm"
-                    >
-                      Change
-                    </button>
-                  </div>
-                </div>
-              </section>
+          {/* Direct Seller Contact */}
+          <section>
+            <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-2 mb-2">
+              Talk to Seller
+            </h4>
+            <div className="space-y-2.5 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+              <a
+                href={`https://wa.me/${SELLER_CONTACT.whatsappNumber}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 text-xs font-bold text-emerald-600"
+              >
+                <MessageCircle size={16} /> WhatsApp: {SELLER_CONTACT.phoneRaw}
+              </a>
+              <a
+                href={`tel:${SELLER_CONTACT.phoneRaw}`}
+                className="flex items-center gap-3 text-xs font-bold text-slate-800"
+              >
+                <Phone size={16} className="text-indigo-600" /> Call: {SELLER_CONTACT.phoneRaw}
+              </a>
+              <a
+                href={`mailto:${SELLER_CONTACT.email}`}
+                className="flex items-center gap-3 text-xs font-semibold text-slate-600 break-all"
+              >
+                <Mail size={16} className="text-indigo-600 shrink-0" /> {SELLER_CONTACT.email}
+              </a>
             </div>
+          </section>
+        </div>
 
-            {/* Footer Actions */}
-            <div className="p-6 border-t border-slate-100">
-              {user.isLoggedIn ? (
-                <button 
-                  onClick={() => { onLogout(); onClose(); }}
-                  className="w-full flex items-center justify-center gap-3 p-4 bg-red-50 text-red-600 rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] hover:bg-red-100 transition-colors"
-                >
-                  <LogOut size={16} /> Terminate Session
-                </button>
-              ) : (
-                <button 
-                  onClick={() => { onNavigate('home'); onClose(); }}
-                  className="w-full p-4 bg-slate-900 text-white rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] hover:bg-indigo-600 transition-colors"
-                >
-                  Initialize Connection
-                </button>
-              )}
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+        <div className="p-5 border-t border-slate-100">
+          {user.isLoggedIn ? (
+            <button
+              type="button"
+              onClick={() => { onLogout(); onClose(); }}
+              className="w-full flex items-center justify-center gap-2.5 p-3.5 bg-red-50 text-red-600 rounded-2xl font-bold text-xs uppercase tracking-wider hover:bg-red-100 transition-colors"
+            >
+              <LogOut size={16} /> Sign Out
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => { onOpenLogin(); onClose(); }}
+              className="w-full p-3.5 bg-slate-900 text-white rounded-2xl font-bold text-xs uppercase tracking-wider hover:bg-indigo-600 transition-colors"
+            >
+              Sign In / Register
+            </button>
+          )}
+        </div>
+      </aside>
+    </div>
   );
 };
 

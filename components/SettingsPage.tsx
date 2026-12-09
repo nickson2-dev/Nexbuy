@@ -1,140 +1,122 @@
-
-import React, { useState } from 'react';
-import { ChevronLeft, Globe, Flag, Bell, Shield, Moon, Sun, Info } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ChevronLeft, Globe, Shield, Phone, Mail, CheckCircle2 } from 'lucide-react';
+import { useCurrency, CURRENCIES, CurrencyCode } from '../src/context/CurrencyContext';
+import { SELLER_CONTACT } from '../constants';
 
 interface SettingsPageProps {
   onBack: () => void;
 }
 
 const SettingsPage: React.FC<SettingsPageProps> = ({ onBack }) => {
-  const [language, setLanguage] = useState('English (US)');
-  const [country, setCountry] = useState('United States');
-  const [notifications, setNotifications] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
+  const { currency, setCurrency } = useCurrency();
+  const [region, setRegion] = useState(() => {
+    try {
+      return localStorage.getItem('nexota_region') || 'Uganda (Kampala & Nationwide)';
+    } catch {
+      return 'Uganda (Kampala & Nationwide)';
+    }
+  });
+  const [savedNotice, setSavedNotice] = useState(false);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('nexota_region', region);
+    } catch {
+      // Ignore storage restriction
+    }
+  }, [region]);
+
+  const handleCurrencyChange = (code: CurrencyCode) => {
+    setCurrency(code);
+    setSavedNotice(true);
+    setTimeout(() => setSavedNotice(false), 2000);
+  };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-12 md:py-20 animate-fade-in">
-      <button 
+    <div className="max-w-4xl mx-auto px-4 py-12 md:py-16 animate-fade-in">
+      <button
         onClick={onBack}
-        className="flex items-center gap-2 text-slate-400 hover:text-indigo-600 font-black uppercase text-[10px] tracking-widest mb-12 transition-all group"
+        className="flex items-center gap-2 text-slate-400 hover:text-indigo-600 font-black uppercase text-[10px] tracking-widest mb-10 transition-all group"
       >
         <ChevronLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
-        Return to Catalog
+        Return to Store
       </button>
 
-      <div className="mb-16">
-        <h1 className="text-5xl font-black text-slate-900 tracking-tighter uppercase italic mb-4">Core Settings</h1>
-        <p className="text-slate-500 font-medium">Customize your Nexota interface and localization preferences.</p>
+      <div className="mb-12 flex items-center justify-between">
+        <div>
+          <h1 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tighter uppercase italic mb-2">Store Settings</h1>
+          <p className="text-slate-500 font-medium">Configure your display currency and regional delivery preferences.</p>
+        </div>
+        {savedNotice && (
+          <div className="flex items-center gap-2 px-4 py-2 bg-emerald-50 text-emerald-700 rounded-xl text-xs font-bold">
+            <CheckCircle2 size={16} /> Saved
+          </div>
+        )}
       </div>
 
-      <div className="space-y-10">
-        {/* Localization */}
-        <div className="bg-white p-8 md:p-10 rounded-[40px] border border-slate-100 shadow-sm space-y-8">
+      <div className="space-y-8">
+        <div className="bg-white p-8 md:p-10 rounded-[36px] border border-slate-100 shadow-sm space-y-6">
           <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-3">
-            <Globe size={16} className="text-indigo-600" /> Localization Pulse
-          </h3>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="space-y-3">
-              <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest ml-1">Interface Language</label>
-              <select 
-                value={language}
-                onChange={(e) => setLanguage(e.target.value)}
-                className="w-full bg-slate-50 border-none rounded-2xl p-5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-bold appearance-none"
-              >
-                <option>English (US)</option>
-                <option>English (UK)</option>
-                <option>Deutsch</option>
-                <option>Français</option>
-                <option>日本語</option>
-              </select>
-            </div>
-            
-            <div className="space-y-3">
-              <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest ml-1">Market Region</label>
-              <select 
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                className="w-full bg-slate-50 border-none rounded-2xl p-5 text-sm outline-none focus:ring-2 focus:ring-indigo-500 transition-all font-bold appearance-none"
-              >
-                <option>United States</option>
-                <option>United Kingdom</option>
-                <option>Germany</option>
-                <option>France</option>
-                <option>Japan</option>
-                <option>United Arab Emirates</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        {/* Interface Preferences */}
-        <div className="bg-white p-8 md:p-10 rounded-[40px] border border-slate-100 shadow-sm space-y-8">
-          <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-3">
-            <Sun size={16} className="text-orange-500" /> Visual Parameters
-          </h3>
-
-          <div className="space-y-4">
-            <div className="flex items-center justify-between p-4 hover:bg-slate-50 rounded-2xl transition-colors">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
-                  <Moon size={20} />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-slate-900">Dark Mode Architecture</p>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase">Experimental HUD Theme</p>
-                </div>
-              </div>
-              <button 
-                onClick={() => setDarkMode(!darkMode)}
-                className={`w-14 h-8 rounded-full transition-all relative ${darkMode ? 'bg-indigo-600' : 'bg-slate-200'}`}
-              >
-                <div className={`absolute top-1 w-6 h-6 bg-white rounded-full transition-all ${darkMode ? 'left-7' : 'left-1'}`}></div>
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between p-4 hover:bg-slate-50 rounded-2xl transition-colors">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center">
-                  <Bell size={20} />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-slate-900">Neural Notifications</p>
-                  <p className="text-[10px] text-slate-400 font-bold uppercase">Transaction & Reward Alerts</p>
-                </div>
-              </div>
-              <button 
-                onClick={() => setNotifications(!notifications)}
-                className={`w-14 h-8 rounded-full transition-all relative ${notifications ? 'bg-indigo-600' : 'bg-slate-200'}`}
-              >
-                <div className={`absolute top-1 w-6 h-6 bg-white rounded-full transition-all ${notifications ? 'left-7' : 'left-1'}`}></div>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Security & System */}
-        <div className="bg-slate-900 p-8 md:p-10 rounded-[40px] text-white space-y-8">
-          <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-3">
-            <Shield size={16} className="text-indigo-400" /> System Protocols
+            <Globe size={16} className="text-indigo-600" /> Currency & Delivery Region
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-             <div className="p-6 bg-white/5 border border-white/10 rounded-3xl">
-                <p className="text-sm font-bold mb-1">Nexota OS v2.8.4</p>
-                <p className="text-[10px] text-slate-500 uppercase font-black tracking-widest">Build ID: 8820-X-LABS</p>
-             </div>
-             <div className="p-6 bg-white/5 border border-white/10 rounded-3xl">
-                <p className="text-sm font-bold mb-1">Encrypted Relay</p>
-                <p className="text-[10px] text-slate-500 uppercase font-black tracking-widest">Active via Firebase Shield</p>
-             </div>
+            <div className="space-y-2">
+              <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest ml-1">Display Currency</label>
+              <select
+                value={currency.code}
+                onChange={(e) => handleCurrencyChange(e.target.value as CurrencyCode)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm outline-none focus:ring-2 focus:ring-indigo-500 font-bold"
+              >
+                {(Object.keys(CURRENCIES) as CurrencyCode[]).map(code => (
+                  <option key={code} value={code}>
+                    {code} — {CURRENCIES[code].label} ({CURRENCIES[code].symbol})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-[10px] font-black uppercase text-slate-400 tracking-widest ml-1">Delivery Region</label>
+              <select
+                value={region}
+                onChange={(e) => {
+                  setRegion(e.target.value);
+                  setSavedNotice(true);
+                  setTimeout(() => setSavedNotice(false), 2000);
+                }}
+                className="w-full bg-slate-50 border border-slate-200 rounded-2xl p-4 text-sm outline-none focus:ring-2 focus:ring-indigo-500 font-bold"
+              >
+                <option>Uganda (Kampala & Nationwide)</option>
+                <option>East Africa (Kenya, Tanzania, Rwanda)</option>
+                <option>International</option>
+              </select>
+            </div>
           </div>
-          
-          <div className="flex items-center gap-4 p-6 bg-indigo-500/10 border border-indigo-500/20 rounded-3xl">
-            <Info className="text-indigo-400 shrink-0" size={20} />
-            <p className="text-[10px] text-indigo-300 font-bold leading-relaxed uppercase tracking-wide">
-              Settings are synchronized across your Nexota Neural Link. Some features may require an active merchant session.
-            </p>
+        </div>
+
+        <div className="bg-slate-900 p-8 md:p-10 rounded-[36px] text-white space-y-6">
+          <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.3em] flex items-center gap-3">
+            <Shield size={16} className="text-emerald-400" /> Direct Seller Support
+          </h3>
+          <p className="text-sm text-slate-300 leading-relaxed">
+            All orders on Nexota use Cash on Delivery or direct confirmation with our seller team. No online card details are collected on this site.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <a href={`tel:${SELLER_CONTACT.phoneRaw}`} className="p-5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl flex items-center gap-3 transition-colors">
+              <Phone size={20} className="text-emerald-400" />
+              <div>
+                <p className="text-[10px] text-slate-400 uppercase font-black tracking-widest">Phone / WhatsApp</p>
+                <p className="text-sm font-bold">{SELLER_CONTACT.phoneRaw}</p>
+              </div>
+            </a>
+            <a href={`mailto:${SELLER_CONTACT.email}`} className="p-5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-2xl flex items-center gap-3 transition-colors">
+              <Mail size={20} className="text-indigo-400" />
+              <div className="min-w-0">
+                <p className="text-[10px] text-slate-400 uppercase font-black tracking-widest">Seller Email</p>
+                <p className="text-sm font-bold truncate">{SELLER_CONTACT.email}</p>
+              </div>
+            </a>
           </div>
         </div>
       </div>

@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Product } from '../types';
 import ProductGrid from './ProductGrid';
@@ -8,18 +7,20 @@ interface WishlistPageProps {
   products: Product[];
   onAddToCart: (product: Product) => void;
   onToggleWishlist: (product: Product) => void;
+  onQuickView: (product: Product) => void;
   onGoHome: () => void;
 }
 
-const WishlistPage: React.FC<WishlistPageProps> = ({ 
-  products, 
-  onAddToCart, 
+const WishlistPage: React.FC<WishlistPageProps> = ({
+  products,
+  onAddToCart,
   onToggleWishlist,
-  onGoHome 
+  onQuickView,
+  onGoHome
 }) => {
   return (
     <div className="max-w-7xl mx-auto px-4 py-16 animate-fade-in">
-      <button 
+      <button
         onClick={onGoHome}
         className="flex items-center gap-2 text-indigo-600 font-bold mb-8 hover:translate-x-[-4px] transition-transform"
       >
@@ -33,7 +34,7 @@ const WishlistPage: React.FC<WishlistPageProps> = ({
         </div>
         <div>
           <h1 className="text-4xl font-bold text-slate-900">My Wishlist</h1>
-          <p className="text-slate-500">Products you've saved for later.</p>
+          <p className="text-slate-500">Products you&apos;ve saved for later.</p>
         </div>
       </div>
 
@@ -44,9 +45,9 @@ const WishlistPage: React.FC<WishlistPageProps> = ({
           </div>
           <h2 className="text-2xl font-bold text-slate-900 mb-2">Your wishlist is empty</h2>
           <p className="text-slate-500 mb-8 max-w-md mx-auto">
-            Explore our collections and tap the heart icon on any product to save it here for later.
+            Explore our catalog and tap the heart icon on any product to save it here for later.
           </p>
-          <button 
+          <button
             onClick={onGoHome}
             className="bg-slate-900 text-white px-10 py-4 rounded-full font-bold hover:bg-slate-800 transition-all shadow-xl"
           >
@@ -54,11 +55,13 @@ const WishlistPage: React.FC<WishlistPageProps> = ({
           </button>
         </div>
       ) : (
-        <ProductGrid 
-          products={products} 
-          onAddToCart={onAddToCart} 
-          onToggleWishlist={onToggleWishlist} 
+        <ProductGrid
+          products={products}
+          onAddToCart={onAddToCart}
+          onToggleWishlist={onToggleWishlist}
           wishlist={products}
+          onQuickView={onQuickView}
+          onProductClick={onQuickView}
         />
       )}
     </div>

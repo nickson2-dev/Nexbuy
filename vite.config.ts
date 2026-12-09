@@ -11,7 +11,7 @@ export default defineConfig(({ mode }) => {
       },
       plugins: [react()],
       build: {
-        target: 'esnext',
+        target: ['es2020', 'chrome87', 'edge88', 'firefox78', 'safari14'],
         minify: 'esbuild',
         cssMinify: true,
         rollupOptions: {
@@ -23,10 +23,6 @@ export default defineConfig(({ mode }) => {
             }
           }
         }
-      },
-      define: {
-        'process.env.API_KEY': JSON.stringify(env.GEMINI_API_KEY),
-        'process.env.GEMINI_API_KEY': JSON.stringify(env.GEMINI_API_KEY)
       },
       resolve: {
         alias: {

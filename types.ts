@@ -1,24 +1,24 @@
-
 export interface Product {
   id: string;
+  sku?: string;
   name: string;
   price: number;
   costPrice: number;
   category: string;
   image: string;
+  images?: string[];
   rating: number;
   description: string;
   isNew?: boolean;
   colors?: string[];
   stock: number;
-  sellerId?: string;
-  sellerName?: string;
-  sellerBadge?: string;
-  videoUrl?: string; // For immersive experience
   sector?: 'tech' | 'art';
-  xpGain?: number; // How much XP user gets for buying
   specs?: Record<string, string>;
-  isExclusive?: boolean; // For Lumi Ascend members
+  addedByAdmin?: boolean;
+  isHot?: boolean;
+  originalPrice?: number;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface CartItem extends Product {
@@ -41,13 +41,13 @@ export interface Order {
   userId: string;
   customerName: string;
   customerEmail: string;
+  customerPhone?: string;
   items: CartItem[];
   total: number;
   profit: number;
   status: 'pending' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
   timestamp: string;
-  supplierRef?: string;
-  paymentMethod?: 'stripe' | 'points' | 'cod';
+  paymentMethod?: 'cod' | 'direct_contact';
   paymentStatus?: 'paid' | 'unpaid' | 'pending';
   shippingAddress?: ShippingAddress;
   trackingNumber?: string;
@@ -64,32 +64,40 @@ export interface User {
   id: string;
   email: string;
   name: string;
-  points: number;
-  level: number;
-  streak: number;
   isLoggedIn: boolean;
-  role: 'admin' | 'seller' | 'customer';
-  sellerStatus?: 'none' | 'pending' | 'approved' | 'rejected';
-  storeName?: string;
-  storeDescription?: string;
-  sellerBadge?: string;
-  isLumiAscend?: boolean; // Paid membership tier
+  role: 'admin' | 'customer';
+  phone?: string;
   department?: string;
-}
-
-export interface Reward {
-  id: string;
-  title: string;
-  cost: number;
-  type: 'discount' | 'shipping' | 'merch';
-  icon: string;
 }
 
 export interface AnalyticsData {
   totalRevenue: number;
   totalProfit: number;
   activeOrders: number;
-  growthRate: number;
+  totalProducts: number;
+  totalStockUnits: number;
+  lowStockCount: number;
+}
+
+export interface CloudBackupSnapshot {
+  id: string;
+  createdAt: string;
+  createdBy: string;
+  note: string;
+  productCount: number;
+  totalStockUnits: number;
+  products: Record<string, Product>;
+  shippingRates?: Record<string, number>;
+}
+
+export interface InventoryLog {
+  id: string;
+  action: 'create' | 'update' | 'delete' | 'stock_adjust' | 'backup' | 'restore';
+  productId?: string;
+  productName?: string;
+  details: string;
+  adminEmail: string;
+  timestamp: string;
 }
 
 export interface SupportMessage {
@@ -101,5 +109,21 @@ export interface SupportMessage {
   timestamp: number;
   status: 'unread' | 'read' | 'replied';
   isAdmin: boolean;
-  replyTo?: string; // ID of the message being replied to
+  replyTo?: string;
+}
+
+export interface PromotionCard {
+  id: string;
+  title: string;
+  subtitle: string;
+  badgeText: string;
+  discountLabel?: string;
+  image?: string;
+  productId?: string;
+  category?: string;
+  themeColor: 'orange' | 'indigo' | 'emerald' | 'slate';
+  active: boolean;
+  isPromotionRecord?: boolean;
+  createdAt: string;
+  updatedAt?: string;
 }
